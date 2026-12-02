@@ -76,7 +76,7 @@ params:
     intro: "Hi, I'm"
     title: "Syed Ahad Ali."
     subtitle: "Computer vision, and making *vision-language models* fast."
-    content: "I love computer vision. After finishing my BSc in Computer Science in 2025 I kept at it: first publishing low-resource NLP research at **ACL Findings**, and now researching **inference optimization for vision-language models**, backed by a systems background in real-time GPU video pipelines."
+    content: "I love computer vision. After finishing my BSc in Computer Science in 2025 I kept at it: first publishing low-resource NLP research at **ACL Findings**, and now researching **inference optimization for vision-language models**, with a first preprint on it, backed by a systems background in real-time GPU video pipelines."
     image: /images/me.jpg
     roundImage: true
     bottomImage:
@@ -105,12 +105,13 @@ params:
 
       Research was something I wanted to keep doing after graduation, so I took on a low-resource NLP problem, **grammatical error correction for Urdu**, with a good team and a real data-scarcity challenge. That work was accepted to **Findings of ACL 2026**, where I am first author.
 
-      My main focus now is **inference optimization for vision-language models**: understanding where the time and memory actually go, and how to get the same answers faster. It builds on my work as a Computer Vision Pipeline Engineer, getting quantized vision models onto edge accelerators (NVIDIA, Intel, Qualcomm, Blaize), on earlier GPU-accelerated video pipelines that ran dozens of live streams in real time, and on my open-source work on the VALI video library and Ultralytics.
+      My main focus now is **inference optimization for vision-language models**: understanding where the time and memory actually go, and how to get the same answers faster. My first preprint on it, [*Measured Once*](https://arxiv.org/abs/2612.01766), re-measures seven published visual-token reduction methods across datacenter, desktop and edge hardware to see which speedups actually transfer. It builds on my work as a Computer Vision Pipeline Engineer, getting quantized vision models onto edge accelerators (NVIDIA, Intel, Qualcomm, Blaize), on earlier GPU-accelerated video pipelines that ran dozens of live streams in real time, and on my open-source work on the VALI video library and Ultralytics.
     skills:
       enable: true
       title: "What I work with:"
       items:
         - "Vision-Language Models (VLMs)"
+        - "Visual Token Pruning"
         - "Quantization"
         - "Edge Deployment"
         - "PyTorch"
@@ -208,6 +209,9 @@ params:
     enable: true
     title: "Research & Recognition"
     items:
+      - title: "Preprint: Measured Once (arXiv 2026)"
+        content: "How far do visual-token reduction speedups for vision-language models travel across hardware? A re-measurement of seven published methods on up to six platforms, from a datacenter A100 to a Jetson Orin Nano and a phone-class NPU."
+        url: https://arxiv.org/abs/2612.01766
       - title: "Findings of ACL 2026 (first author)"
         content: "Corpora Generation for Urdu Grammatical Error Correction. A synthetic-data pipeline producing 1.27M+ sentence pairs, and a gold-standard evaluation set."
         url: https://aclanthology.org/2026.findings-acl.2156/
@@ -232,6 +236,92 @@ params:
   projects:
     enable: true
     items:
+      - title: "Measured Once: Visual-Token Reduction Across Hardware"
+        id: measured-once
+        tagline: "Do the speedups of VLM token pruning methods survive a change of hardware?"
+        headline: { value: "7 methods", label: "re-measured on up to 6 platforms" }
+        cta: "Diagram and details"
+        short: Token reduction
+        content: Visual-token reduction methods prune a vision-language model's image tokens to make inference cheaper, but each paper reports its own numbers on its own hardware. This preprint re-measures seven published methods from their official code, in one software environment and one benchmarking harness, on platforms from a datacenter A100 to an 8 GB Jetson Orin Nano and a phone-class NPU. It asks what actually carries over from one device to another.
+        featured:
+          name: Preprint
+          link: https://arxiv.org/abs/2612.01766
+        buttons:
+          - { name: "Preprint (arXiv)", link: "https://arxiv.org/abs/2612.01766" }
+          - { name: "PDF", link: "https://arxiv.org/pdf/2612.01766", icon: "fas fa-file-pdf" }
+        badges:
+          - "Preprint"
+          - "VLM efficiency"
+          - "Edge inference"
+        links:
+          - icon: fas fa-file-lines
+            url: https://arxiv.org/abs/2612.01766
+        stats:
+          - value: "7 methods"
+            label: "ToMe, VisionZip, DivPrune, FastV, ZOO-Prune, OC-VTP and SparseVLM, run from their official code"
+          - value: "Up to 6 platforms"
+            label: "datacenter and desktop GPUs, an 8 GB Jetson Orin Nano and a phone-class NPU"
+          - value: "4 stages"
+            label: "vision encoder, token selection, prefill and decode, timed separately"
+        flow:
+          title: "How the study is set up"
+          alt: "A three-row flow. Row 1, the methods: seven published visual-token reduction methods, each taken from its official code release, are run inside one shared software environment and one benchmarking harness. Row 2, the measurement: LLaVA-1.5-7B in 4-bit keeps 192, 128 or 64 of its 576 visual tokens, and every run is timed stage by stage, as vision encoder, token selection, prefill and decode, at batch size 1 on each hardware platform. Row 3, the questions: do published accuracy numbers reproduce, does the pruned model fit in memory, how does speed depend on answer length, is token selection deterministic, and can a device-conditioned cost model predict latency on new hardware."
+          caption: "The study does not propose a new pruning method. It holds everything else fixed (code, software, harness) and changes only the hardware, so any difference between devices can be attributed to the device."
+          connectors: []
+          rows:
+            - accent: pre
+              label: "STEP 1 · THE METHODS"
+              text: "seven published methods, one common setup"
+              parts:
+                - lane:
+                    items:
+                      - { kind: tensor, title: "Seven published methods", sub: "ToMe, VisionZip, DivPrune, FastV, ZOO-Prune, OC-VTP, SparseVLM" }
+                      - { kind: amber, num: 1, title: "Official code", sub: "each method run from its own release" }
+                      - { kind: amber, num: 2, title: "One environment", sub: "same software stack on every device" }
+                      - { kind: amber, num: 3, title: "One harness", sub: "same benchmarking code and questions", arrow: none }
+            - accent: gpu
+              label: "STEP 2 · THE MEASUREMENT"
+              text: "prune the image tokens, then time every stage"
+              parts:
+                - lane:
+                    items:
+                      - { kind: tensor, title: "LLaVA-1.5-7B", sub: "4-bit weights, 576 visual tokens per image" }
+                      - { kind: gpu, num: 4, title: "Vision encoder", sub: "image to 576 tokens" }
+                      - { kind: amber, num: 5, title: "Token selection", sub: "keep 192, 128 or 64 tokens" }
+                      - { kind: gpu, num: 6, title: "Prefill", sub: "the language model reads the prompt" }
+                      - { kind: gpu, num: 7, title: "Decode", sub: "answer tokens, one at a time" }
+                      - { kind: tensor, title: "Per-stage timings", sub: "batch size 1, repeated until stable", arrow: none }
+            - accent: cpu
+              label: "STEP 3 · THE QUESTIONS"
+              text: "what the measurements are meant to answer"
+              parts:
+                - lane:
+                    items:
+                      - callout: { tone: blue, title: "Reproduce?", text: "Do the accuracy numbers in the original papers hold when the methods are re-run?" }
+                      - callout: { tone: blue, title: "Fit?", text: "Does the pruned model even fit in memory on small edge devices?" }
+                      - callout: { tone: blue, title: "Transfer?", text: "Does a speedup on one device carry over to the others, and does answer length matter?" }
+                      - callout: { tone: purple, title: "Repeat?", text: "Is discrete token selection repeatable across runs and across GPUs?" }
+                      - callout: { tone: purple, title: "Predict?", text: "Can a device-conditioned cost model predict latency on new hardware?" }
+          legend:
+            - { swatch: dark, text: "model or data" }
+            - { swatch: gpu, text: "model stage" }
+            - { swatch: pre, text: "setup step" }
+            - { text: "numbers show the order of the steps" }
+        notes:
+          sections:
+            - title: "What this is"
+              text: "A measurement study, not a new pruning method. Visual-token reduction papers usually report accuracy and speed on a single machine, so it is hard to tell which ideas help on which hardware."
+            - title: "What I set out to investigate"
+              items:
+                - { text: "**Reproducibility.** Whether the accuracy changes reported in the original papers hold when the methods are re-run from their official code." }
+                - { text: "**Fit.** Whether the pruning step itself, and the unpruned model, fit on a memory-limited edge device such as the Jetson Orin Nano." }
+                - { text: "**Transfer across hardware.** Whether the ranking of methods, and the speedup each gives, carries from datacenter and desktop GPUs to edge devices, and how the length of the answer changes the picture." }
+                - { text: "**Determinism.** Whether discrete token selection gives the same tokens between runs, and across GPUs." }
+                - { text: "**Prediction.** Whether a simple device-conditioned cost model can predict latency on hardware it was not fitted on, so a method can be chosen without running everything." }
+            - title: "Authors"
+              text: "Syed Ahad, Safi Haider Rizvi, Muhammad Rizwan Tahir and Muhammad Mansoor Baig."
+          note: "This is an arXiv preprint (December 2026)."
+
       - title: Corpora Generation for Urdu GEC
         id: urdu-gec
         tagline: "Synthetic training data for a language that has almost none."
